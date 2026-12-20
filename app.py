@@ -6,11 +6,11 @@ import pronotepy
 app = Flask(__name__)
 CORS(app)
 
-DEMO = {
-    "url": "https://demo.index-education.net/pronote/eleve.html",
-    "username": "demonstration",
-    "password": "pronotevs",
-}
+DEMO = {"url": "https://demo.index-education.net/pronote/eleve.html",
+        "username": "demonstration", "password": "pronotevs"}
+
+def txt(x):
+    return None if x is None else str(x)
 
 @app.get("/")
 def accueil():
@@ -18,27 +18,59 @@ def accueil():
         return send_file("index.html")
     return "Serveur OK"
 
-def lire_notes(client):
+def lire_periodes(client):
     out = []
     for p in client.periods:
-        for g in p.grades:
-            out.append({"periode": p.name, "matiere": g.subject.name,
-                        "note": g.grade, "sur": g.out_of,
-                        "coef": getattr(g, "coefficient", 1)})
+        moyennes = []
+        try:
+            for a in p.averages:
+                moyennes.append({"matiere": a.subject.name,
+                                 "moy": txt(getattr(a, "student", None)),
+                                 "classe": txt(getattr(a, "class_average", None))})
+        except Exception:
+            pass
+        notes = []
+        try:
+            for g in p.grades:
+                notes.append({"matiere": g.subject.name, "note": txt(g.grade), "sur": txt(g.out_of),
+                              "coef": txt(getattr(g, "coefficient", "1")), "date": str(g.date),
+                              "classe": txt(getattr(g, "average", None)),
+                              "min": txt(getattr(g, "min", None)), "max": txt(getattr(g, "max", None)),
+                              "com": getattr(g, "comment", "") or "",
+                              "bonus": bool(getattr(g, "is_bonus", False)),
+                              "opt": bool(getattr(g, "is_optionnal", False))})
+        except Exception:
+            pass
+        moy = classe = None
+        try: moy = txt(p.overall_average)
+        except Exception: pass
+        try: classe = txt(p.class_overall_average)
+        except Exception: pass
+        out.append({"nom": p.name, "debut": str(p.start), "fin": str(p.end),
+                    "moy": moy, "classe": classe, "matieres": moyennes, "notes": notes})
     return out
+
+def lire_edt(client):
+    auj = datetime.date.today()
+    lundi = auj - datetime.timedelta(days=auj.weekday())
+    out = []
+    for l in client.lessons(lundi - datetime.timedelta(days=7), lundi + datetime.timedelta(days=13)):
+        out.append({"matiere": l.subject.name if l.subject else "Cours",
+                    "debut": l.start.isoformat(), "fin": l.end.isoformat(),
+                    "salle": l.classroom or "", "prof": l.teacher_name or "",
+                    "annule": bool(l.canceled)})
+    return sorted(out, key=lambda x: x["debut"])
 
 def lire_devoirs(client):
     return [{"matiere": h.subject.name, "texte": h.description,
              "date": str(h.date), "fait": bool(getattr(h, "done", False))}
             for h in client.homework(datetime.date.today())]
 
-# Tests avec le compte de démonstration
 @app.get("/api/demo/notes")
 def demo_notes():
     c = pronotepy.Client(DEMO["url"], username=DEMO["username"], password=DEMO["password"])
-    return jsonify(lire_notes(c))
+    return jsonify(lire_periodes(c))
 
-# Première connexion : code QR + code à 4 chiffres
 @app.post("/api/qr-login")
 def qr_login():
     d = request.get_json(force=True)
@@ -53,7 +85,6 @@ def qr_login():
     except Exception as e:
         return jsonify(erreur=f"{type(e).__name__}: {e}"), 400
 
-# Ensuite : lecture des données avec le jeton (qui change à chaque connexion)
 @app.post("/api/data")
 def data():
     d = request.get_json(force=True)
@@ -64,11 +95,13 @@ def data():
     except Exception as e:
         return jsonify(erreur=f"{type(e).__name__}: {e}"), 401
     creds = client.export_credentials()
-    notes, devoirs, nom = [], [], ""
+    nom, periodes, edt, devoirs = "", [], [], []
     try: nom = client.info.name
     except Exception: pass
-    try: notes = lire_notes(client)
+    try: periodes = lire_periodes(client)
+    except Exception: pass
+    try: edt = lire_edt(client)
     except Exception: pass
     try: devoirs = lire_devoirs(client)
     except Exception: pass
-    return jsonify(credentials=creds, nom=nom, notes=notes, devoirs=devoirs)
+    return jsonify(credentials=creds, nom=nom, periodes=periodes, edt=edt, devoirs=devoirs)
