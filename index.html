@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Verre · Espace scolaire</title>
+<meta name="claude:search" content="Prototype d’espace scolaire inspiré de Pronote, en style liquid glass. On crée un compte, on relie un compte EduConnect, Pronote ou ENT, puis on consulte emploi du temps, notes et devoirs. Données de démonstration.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#e9eefc;--bg2:#fdf0f5;--tx:#14182b;--mut:#5b6280;--gl:rgba(255,255,255,.45);--gl2:rgba(255,255,255,.65);--bd:rgba(255,255,255,.75);--sh:rgba(40,50,110,.18);--ac:#5b6cff;--ac2:#b06bff;--ok:#1fae7a;--bad:#e5484d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0d1020;--bg2:#1a1030;--tx:#eef0ff;--mut:#9aa1c4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.2);--sh:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg1:#0d1020;--bg2:#1a1030;--tx:#eef0ff;--mut:#9aa1c4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.2);--sh:rgba(0,0,0,.5)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font:15px/1.5 -apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--tx);background:linear-gradient(135deg,var(--bg1),var(--bg2));overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.7;z-index:0;animation:fl 16s ease-in-out infinite alternate}
+.b1{width:380px;height:380px;background:#6c7bff;top:-90px;left:-90px}.b2{width:340px;height:340px;background:#ff7eb6;bottom:-80px;right:-60px;animation-delay:-5s}.b3{width:260px;height:260px;background:#4de0c0;top:45%;left:55%;animation-delay:-9s}
+@keyframes fl{to{transform:translate(50px,40px) scale(1.15)}}
+.glass{background:var(--gl);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--bd);border-radius:24px;box-shadow:0 12px 40px var(--sh),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.12)}
+.wrap{position:relative;z-index:1;min-height:100vh;padding:20px}
+.center{display:grid;place-items:center;min-height:calc(100vh - 40px)}
+.card{width:100%;max-width:420px;padding:30px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:0 0 12px}
+.mut{color:var(--mut);font-size:13px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;margin-bottom:14px;box-shadow:0 8px 20px rgba(91,108,255,.45)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--gl);margin:18px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--gl2);color:var(--tx);box-shadow:0 2px 8px var(--sh)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);font:inherit;outline:0}
+input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(91,108,255,.25)}
+.btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;color:#fff;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 22px rgba(91,108,255,.4)}
+.btn.ghost{background:var(--gl2);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
+textarea{font:inherit;resize:vertical}.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
+.hide{display:none!important}
+.prov{display:grid;gap:10px;margin:14px 0}
+.prov button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);font:inherit;cursor:pointer}
+.prov button.on{border-color:var(--ac);background:var(--gl2);box-shadow:0 0 0 3px rgba(91,108,255,.2)}
+.prov b{display:block}.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.app{display:grid;grid-template-columns:230px 1fr;gap:18px;max-width:1200px;margin:0 auto}
+.side{padding:20px;position:sticky;top:20px;height:calc(100vh - 40px);display:flex;flex-direction:column}
+.nav{display:grid;gap:6px;margin:18px 0;flex:1;align-content:start}
+.nav button{display:flex;gap:10px;align-items:center;padding:11px 14px;border:0;border-radius:14px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.nav button.on{background:var(--gl2);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px var(--sh)}
+.main{display:grid;gap:18px;align-content:start;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.p{padding:22px}
+.big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;flex:none}
+.sp{flex:1;min-width:0}.t{font-weight:600}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--mut);background:none;cursor:pointer;flex:none;color:#fff;font-size:13px;line-height:1}
+.chk.on{background:var(--ok);border-color:var(--ok)}.done{text-decoration:line-through;opacity:.55}
+.scroll{overflow-x:auto}
+.edt{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px;min-width:680px}
+.edt h3{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.cr{padding:10px 12px;border-radius:14px;margin-bottom:8px;color:#fff;font-size:13px}.cr b{display:block}
+.mb{display:none}
+@media(max-width:800px){.app{grid-template-columns:1fr;padding-bottom:84px}.side{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px)) 12px;height:auto;top:auto;flex-direction:row;padding:8px;z-index:5;border-radius:22px}.side .hd,.side .ft{display:none}.nav{display:flex;margin:0;justify-content:space-around;width:100%}.nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+
+<section id="auth" class="center hide"><div class="glass card">
+<div class="logo">V</div><h1>Bienvenue</h1><div class="mut">Ton espace scolaire, en toute simplicité.</div>
+<div class="tabs"><button id="tl" class="on">Connexion</button><button id="tc">Créer un compte</button></div>
+<label>Email</label><input id="em" type="email" autocomplete="email" placeholder="prenom@exemple.fr">
+<label>Mot de passe</label><input id="pw" type="password" autocomplete="current-password" placeholder="8 caractères minimum">
+<div id="p2w" class="hide"><label>Confirmer le mot de passe</label><input id="pw2" type="password" autocomplete="new-password"></div>
+<div class="err" id="ae"></div>
+<button class="btn" id="ab">Se connecter</button>
+</div></section>
+
+<section id="link" class="center hide"><div class="glass card">
+<div class="logo">⛓</div><h1>Relier ton Pronote</h1><div class="mut">Fonctionne aussi avec un ENT : on passe par le code QR de Pronote.</div>
+<label>Contenu du code QR (texte obtenu en le scannant)</label><textarea id="lq" rows="4" placeholder="Colle ici le texte du QR code"></textarea>
+<label>Code à 4 chiffres choisi dans Pronote</label><input id="lpin" inputmode="numeric" maxlength="4" autocomplete="off">
+<div class="err" id="le2"></div>
+<button class="btn" id="lb">Relier mon compte</button>
+<button class="btn ghost" id="ls">Explorer avec des données de démo</button>
+</div></section>
+
+<section id="app" class="app hide">
+<aside class="glass side"><div class="hd"><div class="logo" style="margin:0 0 8px">V</div><b id="who"></b><div class="mut" id="src"></div></div>
+<nav class="nav" id="nav"></nav>
+<div class="ft"><button class="btn ghost" id="out" style="margin:0">Déconnexion</button></div></aside>
+<main class="main" id="main"></main>
+</section>
+
+</div>
+<script>
+var $=function(s){return document.querySelector(s)},mem={};
+function g(k){try{var v=localStorage.getItem(k);return v===null?(mem[k]||null):v}catch(e){return mem[k]||null}}
+function s(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function d(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+function J(k){try{return JSON.parse(g(k))||{}}catch(e){return {}}}
+async function H(p){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){return btoa(unescape(encodeURIComponent(p)))}}
+function show(id){["auth","link","app"].forEach(function(x){$("#"+x).classList.toggle("hide",x!==id)})}
+var mode="l",me=null,prov=null,view="home";
+$("#tl").onclick=function(){setMode("l")};$("#tc").onclick=function(){setMode("c")};
+function setMode(m){mode=m;$("#tl").classList.toggle("on",m=="l");$("#tc").classList.toggle("on",m=="c");$("#p2w").classList.toggle("hide",m=="l");$("#ab").textContent=m=="l"?"Se connecter":"Créer mon compte";$("#ae").textContent=""}
+$("#ab").onclick=async function(){
+ var e=$("#em").value.trim().toLowerCase(),p=$("#pw").value,u=J("v_users"),er=$("#ae");
+ if(!/^\S+@\S+\.\S+$/.test(e))return er.textContent="Email invalide.";
+ if(p.length<8)return er.textContent="Mot de passe trop court (8 minimum).";
+ var h=await H(p);
+ if(mode=="c"){if(u[e])return er.textContent="Un compte existe déjà avec cet email.";if(p!==$("#pw2").value)return er.textContent="Les mots de passe diffèrent.";u[e]=h;s("v_users",JSON.stringify(u))}
+ else if(u[e]!==h)return er.textContent="Email ou mot de passe incorrect.";
+ s("v_session",e);enter(e)};
+function enter(e){me=e;var l=J("v_link_"+e);if(l.p){prov=l;go()}else{show("link")}}
+var loaded=false,msg="";
+function num(x){return parseFloat(String(x).replace(",","."))}
+function relink(){d("v_link_"+me);d("v_cred_"+me);location.reload()}
+$("#lb").onclick=async function(){
+ var q=$("#lq").value.trim(),pin=$("#lpin").value.trim(),er=$("#le2");
+ if(!q||!/^\d{4}$/.test(pin))return er.textContent="Colle le contenu du QR code et ton code à 4 chiffres.";
+ er.textContent="Connexion à Pronote…";
+ try{var r=await fetch("/api/qr-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({qr:q,pin:pin})});var j=await r.json();
+  if(!r.ok)return er.textContent="Échec : "+(j.erreur||"erreur inconnue");
+  prov={p:"pronote",n:"Pronote",u:""};s("v_link_"+me,JSON.stringify(prov));s("v_cred_"+me,JSON.stringify(j.credentials));$("#lq").value="";er.textContent="";go()}
+ catch(e){er.textContent="Serveur injoignable."}};
+async function loadReal(){
+ var c=J("v_cred_"+me);if(!Object.keys(c).length){msg='Compte à relier : <a href="#" onclick="relink();return false">relier à nouveau</a>';return render()}
+ try{var r=await fetch("/api/data",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credentials:c})});var j=await r.json();
+  if(!r.ok){msg='Session Pronote expirée : <a href="#" onclick="relink();return false">relier à nouveau</a>';return render()}
+  s("v_cred_"+me,JSON.stringify(j.credentials));
+  NOTES=j.notes.map(function(n){var o=num(n.sur)||20;return [n.matiere,n.periode,num(n.note)/o*20,num(n.coef)||1]}).filter(function(n){return !isNaN(n[2])});
+  DEV=j.devoirs.map(function(h){return [h.matiere,h.texte,h.date,h.fait?1:0]});
+  if(j.nom)$("#who").textContent=j.nom;
+  msg="";render()}
+ catch(e){msg="Serveur injoignable.";render()}}
+$("#ls").onclick=function(){prov={p:"demo",n:"Mode démo",u:""};go()};
+$("#out").onclick=function(){d("v_session");location.reload()};
+var NAV=[["home","◉","Accueil"],["edt","▦","Emploi du temps"],["notes","✎","Notes"],["dev","✓","Devoirs"]];
+var COL={Maths:"#5b6cff",Français:"#e5484d",Histoire:"#e8590c",Anglais:"#12a594",Physique:"#8e4ec6",EPS:"#1fae7a",SVT:"#2f9e44"};
+var EDT=[[["8:00","Maths","B204"],["10:00","Français","A102"],["14:00","Anglais","C011"]],[["8:00","Physique","Labo 2"],["9:00","Histoire","A210"],["13:00","EPS","Gymnase"]],[["9:00","Maths","B204"],["11:00","SVT","Labo 1"]],[["8:00","Anglais","C011"],["10:00","Français","A102"],["15:00","Physique","Labo 2"]],[["8:00","Histoire","A210"],["10:00","Maths","B204"]]];
+var NOTES=[["Maths","Contrôle fonctions",15.5,1],["Français","Dissertation",12,2],["Anglais","Oral",17,1],["Physique","TP noté",14,1],["Histoire","Évaluation",11.5,2],["Maths","DM",18,1],["SVT","Contrôle",13,1]];
+var DEV=[["Maths","Exercices 12 à 15 p. 84","Demain",0],["Français","Lire le chapitre 4","Jeudi",0],["Anglais","Préparer l’exposé","Vendredi",0],["Histoire","Fiche de révision","Lundi",1]];
+function moy(l){var a=0,b=0;l.forEach(function(n){a+=n[2]*n[3];b+=n[3]});return b?(a/b):0}
+function f(n){return n.toFixed(1).replace(".",",")}
+function go(){show("app");$("#who").textContent=me?me.split("@")[0]:"Invité";$("#src").textContent=prov.n+(prov.u?" · "+prov.u:"");
+ $("#nav").innerHTML=NAV.map(function(n){return '<button data-v="'+n[0]+'" class="'+(n[0]==view?"on":"")+'"><span>'+n[1]+'</span>'+n[2]+'</button>'}).join("");render();if(prov.p=="pronote"&&!loaded){loaded=true;loadReal()}}
+$("#nav").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;view=b.dataset.v;go()};
+function pill(m){return '<span class="pill" style="background:'+(COL[m]||"#5b6cff")+'">'+m+'</span>'}
+function notesList(l){return l.map(function(n){return '<div class="row">'+pill(n[0])+'<div class="sp t">'+n[1]+'</div><b>'+f(n[2])+'/20</b></div>'}).join("")}
+function devList(){return DEV.map(function(v,i){return '<div class="row"><button class="chk '+(v[3]?"on":"")+'" data-i="'+i+'">'+(v[3]?"✓":"")+'</button>'+pill(v[0])+'<div class="sp '+(v[3]?"done":"")+'"><div class="t">'+v[1]+'</div><div class="mut">Pour : '+v[2]+'</div></div></div>'}).join("")}
+function render(){var m=$("#main"),h=(msg?'<div class="glass p" style="color:var(--bad)">'+msg+'</div>':''),day=Math.min((new Date().getDay()+6)%7,4);
+ if(view=="home"){var c=EDT[day];
+  h+='<div class="glass p"><h1>Bonjour '+(me?me.split("@")[0]:"")+' 👋</h1><div class="mut">Voici ton aperçu du jour.</div></div><div class="grid">'
+  +'<div class="glass p"><h2>Moyenne générale</h2><div class="big">'+f(moy(NOTES))+'<span class="mut" style="font-size:18px"> /20</span></div></div>'
+  +'<div class="glass p"><h2>Prochain cours</h2><div class="big" style="font-size:28px">'+c[0][1]+'</div><div class="mut">'+c[0][0]+' · salle '+c[0][2]+'</div></div></div>'
+  +'<div class="grid"><div class="glass p"><h2>Aujourd’hui</h2>'+c.map(function(x){return '<div class="row"><b>'+x[0]+'</b>'+pill(x[1])+'<div class="sp mut">'+x[2]+'</div></div>'}).join("")+'</div>'
+  +'<div class="glass p"><h2>Devoirs</h2><div id="dv">'+devList()+'</div></div>'
+  +'<div class="glass p"><h2>Dernières notes</h2>'+notesList(NOTES.slice(-3).reverse())+'</div></div>'}
+ else if(view=="edt"){h+='<div class="glass p"><h1>Emploi du temps</h1>'+(prov.p=="pronote"?'<div class="mut">Données de démonstration pour l’instant.</div>':'')+'</div><div class="glass p scroll"><div class="edt">'+["Lundi","Mardi","Mercredi","Jeudi","Vendredi"].map(function(j,i){return '<div><h3>'+j+'</h3>'+EDT[i].map(function(x){return '<div class="cr" style="background:'+COL[x[1]]+'"><b>'+x[1]+'</b>'+x[0]+' · '+x[2]+'</div>'}).join("")+'</div>'}).join("")+'</div></div>'}
+ else if(view=="notes"){var by={};NOTES.forEach(function(n){(by[n[0]]=by[n[0]]||[]).push(n)});
+  h+='<div class="glass p"><h1>Notes</h1><div class="mut">Moyenne générale : <b>'+f(moy(NOTES))+'/20</b></div></div><div class="grid">'+Object.keys(by).map(function(k){return '<div class="glass p"><h2>'+k+' · '+f(moy(by[k]))+'</h2>'+notesList(by[k])+'</div>'}).join("")+'</div>'}
+ else{h+='<div class="glass p"><h1>Devoirs</h1></div><div class="glass p" id="dv">'+devList()+'</div>'}
+ m.innerHTML=h}
+$("#main").onclick=function(ev){var b=ev.target.closest(".chk");if(!b)return;var i=+b.dataset.i;DEV[i][3]=DEV[i][3]?0:1;render()};
+var e=g("v_session");if(e){me=e;enter(e)}else show("auth");
+</script>
+</body>
+</html>
